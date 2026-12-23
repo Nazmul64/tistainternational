@@ -30,10 +30,21 @@ class CustomerDashboardController extends Controller
             ->latest()
             ->get();
         $agentPoints = AgentPoint::where('is_active', true)->orderBy('name')->get();
-        $orders = Order::with(['food', 'agentPoint', 'payments'])
+        $orderQuery = Order::with(['food', 'agentPoint', 'payments'])
             ->where('customer_id', $user->id)
-            ->latest()
-            ->get();
+            ->latest();
+
+        if ($request->filled('order_status')) {
+            $orderQuery->where('status', $request->string('order_status'));
+        }
+        if ($request->filled('from_date')) {
+            $orderQuery->whereDate('created_at', '>=', $request->string('from_date'));
+        }
+        if ($request->filled('to_date')) {
+            $orderQuery->whereDate('created_at', '<=', $request->string('to_date'));
+        }
+
+        $orders = $orderQuery->get();
 
         $globalSetting = PaymentSetting::where('scope_type', 'global')->where('status', 'active')->latest('id')->first();
         $advancePercentage = $globalSetting ? (float) $globalSetting->advance_percentage : 10.0;
@@ -209,6 +220,28 @@ class CustomerDashboardController extends Controller
 
         return redirect()->route('customer.dashboard')
             ->with('success', "আপনার বিদেশে কর্মসংস্থান/স্কলারশিপ/ভিসা আবেদন ({$app->application_number}) সফলভাবে জমা হয়েছে!");
+    }
+
+    public function updateProfilePicture(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'profile_picture' => ['required', 'image', 'max:4096'],
+        ]);
+
+        $dir = public_path('uploads/profiles');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $file = $request->file('profile_picture');
+        $filename = 'avatar_' . $request->user()->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+        $file->move($dir, $filename);
+
+        $request->user()->update([
+            'profile_picture' => 'uploads/profiles/' . $filename,
+        ]);
+
+        return back()->with('success', 'আপনার প্রোফাইল পিকচার সফলভাবে আপডেট করা হয়েছে!');
     }
 
     private function ensureMember(Request $request): Member

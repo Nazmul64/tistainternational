@@ -3,6 +3,38 @@
 @section('page_title', 'অটোমেটিক কার্ড নাম্বার জেনারেটর (এডিট ও ম্যানেজমেন্ট)')
 
 @section('content')
+<!-- Card Type Prices Configuration -->
+<div class="bg-white p-6 rounded-2xl border-2 border-amber-300/70 shadow-sm">
+    <h2 class="font-bold text-[#064e2b] mb-1">কার্ড টাইপ অনুযায়ী প্রাইস সেট করুন (৳)</h2>
+    <p class="text-xs text-slate-500 mb-4">এখানে সেট করা প্রাইস অনুযায়ী নতুন কার্ড জেনারেট হবে এবং কাস্টমারের ড্যাশবোর্ডে তাদের কার্ডের মূল্য (উইথড্রযোগ্য নয়) শো করবে।</p>
+    <form method="POST" action="{{ route('admin.cards.prices.save') }}" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+        @csrf
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Golden Card (৳)</label>
+            <input type="number" name="card_price_golden" value="{{ $cardPrices['golden'] ?? 5000 }}" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Premium Card (৳)</label>
+            <input type="number" name="card_price_premium" value="{{ $cardPrices['premium'] ?? 2000 }}" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Property Card (৳)</label>
+            <input type="number" name="card_price_property" value="{{ $cardPrices['property'] ?? 10000 }}" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Share Card (৳)</label>
+            <input type="number" name="card_price_share" value="{{ $cardPrices['share'] ?? 5000 }}" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">SME Card (৳)</label>
+            <input type="number" name="card_price_sme" value="{{ $cardPrices['sme'] ?? 3000 }}" min="0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
+        </div>
+        <div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#064e2b] hover:bg-[#0a5c2e] text-white font-bold text-sm">প্রাইস সেভ করুন</button>
+        </div>
+    </form>
+</div>
+
 <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
     <h2 class="font-bold text-[#064e2b] mb-4">নতুন কার্ড নাম্বার অটো জেনারেট করুন</h2>
     <form method="POST" action="{{ route('admin.cards.generate') }}" class="grid md:grid-cols-5 gap-4 items-end">
@@ -71,6 +103,7 @@
                         <td class="px-4 py-3 font-mono font-bold text-slate-900">{{ $card->card_number }}</td>
                         <td class="px-4 py-3">
                             <span class="uppercase font-semibold text-xs text-amber-700">{{ $card->card_type }}</span>
+                            <span class="text-xs font-bold text-[#064e2b] ml-1">(৳{{ number_format($card->price, 0) }})</span>
                             @if($card->package)
                                 <div class="text-xs text-slate-500">{{ $card->package->name }}</div>
                             @endif

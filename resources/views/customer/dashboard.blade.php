@@ -4,18 +4,37 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-    <!-- Customer Card Header -->
-    <div class="bg-gradient-to-r from-[#064e2b] to-[#0a5c2e] text-white rounded-2xl p-6 shadow-lg border-2 border-amber-400/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <span class="text-xs uppercase tracking-wider text-amber-300 font-bold">কাস্টমার ও মেম্বার ড্যাশবোর্ড</span>
-            <h1 class="text-2xl font-bold mt-1">স্বাগতম, {{ $user->name }}</h1>
-            <p class="text-sm text-emerald-200 mt-1">ইউজার আইডি: <span class="font-mono font-semibold text-white">{{ $user->customer_uid }}</span> | ফোন: {{ $user->phone }}</p>
+    <!-- Customer Profile & Purchased Card Header -->
+    <div class="bg-gradient-to-r from-[#064e2b] to-[#0a5c2e] text-white rounded-2xl p-6 shadow-lg border-2 border-amber-400/60 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="flex items-center gap-4">
+            <div class="relative flex-shrink-0">
+                @if($user->profile_picture)
+                    <img src="{{ asset($user->profile_picture) }}" alt="{{ $user->name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-amber-300 shadow-lg">
+                @else
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-400 text-[#053b1f] font-extrabold text-2xl flex items-center justify-center border-2 border-white shadow-lg">
+                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                    </div>
+                @endif
+            </div>
+            <div>
+                <span class="text-xs uppercase tracking-wider text-amber-300 font-bold">কাস্টমার ও মেম্বার ড্যাশবোর্ড</span>
+                <h1 class="text-xl sm:text-2xl font-bold mt-0.5">স্বাগতম, {{ $user->name }}</h1>
+                <p class="text-xs sm:text-sm text-emerald-200 mt-0.5">আইডি: <span class="font-mono font-semibold text-white">{{ $user->customer_uid }}</span> | ফোন: {{ $user->phone }}</p>
+                <form method="POST" action="{{ route('customer.profile-picture.update') }}" enctype="multipart/form-data" class="mt-2 flex flex-wrap items-center gap-2">
+                    @csrf
+                    <label class="cursor-pointer px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+                        প্রোফাইল পিকচার পরিবর্তন
+                        <input type="file" name="profile_picture" accept="image/*" required onchange="this.form.submit()" class="hidden">
+                    </label>
+                </form>
+            </div>
         </div>
         @if($user->card)
-            <div class="bg-white/10 border border-amber-400/60 rounded-xl px-5 py-3 text-right">
+            <div class="bg-white/10 border border-amber-400/60 rounded-xl px-5 py-3.5 text-left sm:text-right">
                 <div class="text-xs text-amber-300 uppercase font-bold">{{ $user->card->card_type }} কার্ড</div>
                 <div class="font-mono text-lg font-bold tracking-wider text-white">{{ $user->card->card_number }}</div>
-                <div class="text-xs text-emerald-200">মেয়াদ: {{ $user->card->valid_until }}</div>
+                <div class="text-base font-extrabold text-amber-300 mt-0.5">কার্ড মূল্য: ৳{{ number_format($user->card->price > 0 ? $user->card->price : ($user->card->package?->price ?? 0), 0) }}</div>
+                <div class="text-[11px] text-emerald-200">মেয়াদ: {{ $user->card->valid_until }} • <span class="text-amber-200 font-semibold">উইথড্রযোগ্য নয়</span></div>
             </div>
         @endif
     </div>
@@ -57,7 +76,7 @@
                         @endphp
                         <button type="button"
                             onclick='openOrderModal(@json($foodOrderPayload))'
-                            class="w-full mt-4 py-2.5 rounded-xl bg-[#064e2b] hover:bg-[#0a5c2e] text-amber-300 text-sm font-bold shadow transition">
+                            class="w-full mt-4 py-2.5 rounded-xl bg-[#064e2b] hover:bg-[#0a5c2e] text-white text-sm font-bold shadow transition">
                             অর্ডার করুন
                         </button>
                     </div>
@@ -336,10 +355,26 @@
         @endif
     </div>
 
-    <!-- Order History -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-200">
-            <h2 class="text-lg font-bold text-[#064e2b]">আমার অর্ডারসমূহ</h2>
+    <!-- Order History with Date & Status Filtering -->
+    <div id="my-orders" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-bold text-[#064e2b]">আমার অর্ডার হিস্ট্রি ({{ $orders->count() }})</h2>
+            <form method="GET" action="{{ route('customer.dashboard') }}#my-orders" class="flex flex-wrap items-center gap-2 text-xs">
+                <input type="date" name="from_date" value="{{ request('from_date') }}" class="rounded-lg border border-slate-300 px-2.5 py-1.5" title="শুরুর তারিখ">
+                <input type="date" name="to_date" value="{{ request('to_date') }}" class="rounded-lg border border-slate-300 px-2.5 py-1.5" title="শেষ তারিখ">
+                <select name="order_status" class="rounded-lg border border-slate-300 px-2.5 py-1.5">
+                    <option value="">সব স্ট্যাটাস</option>
+                    <option value="pending" @selected(request('order_status') === 'pending')>Pending</option>
+                    <option value="approved_by_admin" @selected(request('order_status') === 'approved_by_admin')>Approved</option>
+                    <option value="ready_at_agent" @selected(request('order_status') === 'ready_at_agent')>Ready at Agent</option>
+                    <option value="completed" @selected(request('order_status') === 'completed')>Completed</option>
+                    <option value="cancelled" @selected(request('order_status') === 'cancelled')>Cancelled</option>
+                </select>
+                <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[#064e2b] text-white font-semibold">ফিল্টার</button>
+                @if(request()->hasAny(['from_date', 'to_date', 'order_status']))
+                    <a href="{{ route('customer.dashboard') }}#my-orders" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">রিসেট</a>
+                @endif
+            </form>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">

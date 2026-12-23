@@ -16,8 +16,8 @@
             </div>
 
             @if($sliders->count() > 1)
-                <button type="button" onclick="prevHeroSlide()" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-400 hover:text-[#053b1f] text-white font-bold flex items-center justify-center transition">&lsaquo;</button>
-                <button type="button" onclick="nextHeroSlide()" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-400 hover:text-[#053b1f] text-white font-bold flex items-center justify-center transition">&rsaquo;</button>
+                <button type="button" onclick="prevHeroSlide()" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg flex items-center justify-center transition">&lsaquo;</button>
+                <button type="button" onclick="nextHeroSlide()" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg flex items-center justify-center transition">&rsaquo;</button>
                 <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-2">
                     @foreach($sliders as $index => $slide)
                         <button type="button" onclick="goToHeroSlide({{ $index }})" class="hero-dot h-2 rounded-full transition-all {{ $index === 0 ? 'bg-amber-400 w-7' : 'bg-white/60 w-2' }}"></button>
@@ -47,8 +47,8 @@
                 </div>
 
                 @if($packages->count() > 1)
-                    <button type="button" onclick="prevPkgSlide()" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-400 hover:text-[#053b1f] text-white font-extrabold text-lg shadow flex items-center justify-center transition">&lsaquo;</button>
-                    <button type="button" onclick="nextPkgSlide()" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-amber-400 hover:text-[#053b1f] text-white font-extrabold text-lg shadow flex items-center justify-center transition">&rsaquo;</button>
+                    <button type="button" onclick="prevPkgSlide()" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg flex items-center justify-center transition">&lsaquo;</button>
+                    <button type="button" onclick="nextPkgSlide()" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg flex items-center justify-center transition">&rsaquo;</button>
 
                     <div class="flex justify-center gap-2 mt-3">
                         @foreach($packages as $index => $package)
@@ -86,8 +86,8 @@
             </div>
 
             @if($specialOffers->count() > 1)
-                <button type="button" onclick="prevOfferSlide()" class="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#064e2b]/85 hover:bg-amber-400 hover:text-[#053b1f] text-amber-300 font-bold shadow flex items-center justify-center transition">&lsaquo;</button>
-                <button type="button" onclick="nextOfferSlide()" class="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#064e2b]/85 hover:bg-amber-400 hover:text-[#053b1f] text-amber-300 font-bold shadow flex items-center justify-center transition">&rsaquo;</button>
+                <button type="button" onclick="prevOfferSlide()" class="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&lsaquo;</button>
+                <button type="button" onclick="nextOfferSlide()" class="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&rsaquo;</button>
             @endif
         </div>
     @endif
@@ -138,7 +138,7 @@
                                     <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-100">
                                         <span class="text-lg font-extrabold text-[#064e2b]">৳{{ number_format($food->price, 0) }}</span>
                                         <a href="{{ auth()->check() && auth()->user()->isCustomer() ? route('customer.dashboard') : route('login') }}"
-                                           class="px-3.5 py-1.5 rounded-lg bg-[#064e2b] hover:bg-[#0a5c2e] text-amber-300 text-xs font-bold transition">
+                                           class="px-3.5 py-1.5 rounded-lg bg-[#064e2b] hover:bg-[#0a5c2e] text-white text-xs font-bold transition">
                                             অর্ডার করুন
                                         </a>
                                     </div>
@@ -149,8 +149,8 @@
                 </div>
 
                 @if($foods->count() > 1)
-                    <button type="button" onclick="prevFoodSlide()" class="absolute -left-2 sm:-left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#064e2b] hover:bg-amber-400 hover:text-[#053b1f] text-amber-300 font-bold shadow flex items-center justify-center transition">&lsaquo;</button>
-                    <button type="button" onclick="nextFoodSlide()" class="absolute -right-2 sm:-right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#064e2b] hover:bg-amber-400 hover:text-[#053b1f] text-amber-300 font-bold shadow flex items-center justify-center transition">&rsaquo;</button>
+                    <button type="button" onclick="prevFoodSlide()" class="absolute -left-2 sm:-left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&lsaquo;</button>
+                    <button type="button" onclick="nextFoodSlide()" class="absolute -right-2 sm:-right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&rsaquo;</button>
                 @endif
             </div>
         @endif
@@ -222,8 +222,8 @@
                 </div>
 
                 @if($agentPoints->count() > 1)
-                    <button type="button" onclick="prevAgentSlide()" class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#064e2b] hover:bg-amber-400 hover:text-[#053b1f] text-amber-300 font-bold shadow flex items-center justify-center transition">&lsaquo;</button>
-                    <button type="button" onclick="nextAgentSlide()" class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-[#064e2b] hover:bg-amber-400 hover:text-[#053b1f] text-amber-300 font-bold shadow flex items-center justify-center transition">&rsaquo;</button>
+                    <button type="button" onclick="prevAgentSlide()" class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&lsaquo;</button>
+                    <button type="button" onclick="nextAgentSlide()" class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&rsaquo;</button>
                 @endif
             </div>
         @endif

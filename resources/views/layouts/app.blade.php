@@ -29,7 +29,7 @@
         }
     </style>
 </head>
-<body class="bg-[#fffdf7] text-slate-800 min-h-screen flex flex-col">
+<body class="bg-[#fffdf7] text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
     <!-- Dynamic Top Brand Ribbon with Marquee (Email hidden on mobile, shown in Drawer) -->
     <div class="bg-[#053b1f] text-amber-200 text-xs py-1.5 border-b border-amber-500/30">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
@@ -133,14 +133,16 @@
 
     <!-- Animated Slide-In Mobile Navigation Drawer -->
     <div id="mobile-drawer-backdrop" onclick="closeMobileDrawer()" class="fixed inset-0 z-50 bg-black/60 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden"></div>
-    <aside id="mobile-drawer" class="fixed top-0 right-0 z-50 h-full w-72 max-w-[85vw] bg-gradient-to-b from-[#064e2b] to-[#042d18] text-white shadow-2xl border-l-2 border-amber-400/70 transform translate-x-full transition-transform duration-300 ease-out flex flex-col lg:hidden">
-        <div class="p-4 border-b border-emerald-800 flex items-center justify-between">
-            @if(!empty($siteSettings['site_logo']))
-                <img src="{{ asset($siteSettings['site_logo']) }}" alt="{{ $siteSettings['site_name'] }}" class="h-9 w-auto max-w-[160px] object-contain">
-            @else
-                <span class="font-extrabold text-amber-300 text-sm tracking-wide">{{ $siteSettings['site_name'] ?? 'TISTA INTERNATIONAL' }}</span>
-            @endif
-            <button type="button" onclick="closeMobileDrawer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center">&times;</button>
+    <aside id="mobile-drawer" class="fixed top-0 right-0 z-50 h-full w-[260px] max-w-[85vw] box-border bg-gradient-to-b from-[#064e2b] to-[#042d18] text-white shadow-2xl border-l-2 border-amber-400/70 transform translate-x-full transition-transform duration-300 ease-out flex flex-col lg:hidden">
+        <div class="px-3.5 py-3 border-b border-emerald-800 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+                @if(!empty($siteSettings['site_logo']))
+                    <img src="{{ asset($siteSettings['site_logo']) }}" alt="{{ $siteSettings['site_name'] }}" class="h-8 w-auto max-w-[140px] object-contain">
+                @else
+                    <span class="font-extrabold text-amber-300 text-sm tracking-wide truncate block">{{ $siteSettings['site_name'] ?? 'TISTA INTERNATIONAL' }}</span>
+                @endif
+            </div>
+            <button type="button" onclick="closeMobileDrawer()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center flex-shrink-0">&times;</button>
         </div>
 
         <div class="flex-1 overflow-y-auto p-4 space-y-2 text-sm">

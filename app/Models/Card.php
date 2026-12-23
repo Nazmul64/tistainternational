@@ -10,6 +10,7 @@ class Card extends Model
     protected $fillable = [
         'package_id',
         'card_type',
+        'price',
         'card_number',
         'valid_until',
         'status',
@@ -20,6 +21,7 @@ class Card extends Model
     protected function casts(): array
     {
         return [
+            'price' => 'decimal:2',
             'used_at' => 'datetime',
         ];
     }

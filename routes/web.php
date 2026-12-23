@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\SpecialOfferController;
 use App\Http\Controllers\Admin\SupplierController as AdminSupplierController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AgentDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerDashboardController;
@@ -49,6 +50,7 @@ Route::get('/dashboard', [AuthController::class, 'redirectDashboard'])->middlewa
 // Customer Panel
 Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer.')->group(function () {
     Route::get('/dashboard', [CustomerDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/profile-picture', [CustomerDashboardController::class, 'updateProfilePicture'])->name('profile-picture.update');
     Route::post('/orders', [CustomerDashboardController::class, 'storeOrder'])->name('orders.store');
     Route::post('/welfare-applications', [CustomerDashboardController::class, 'storeWelfareApplication'])->name('welfare.store');
     Route::post('/overseas-applications', [CustomerDashboardController::class, 'storeOverseasApplication'])->name('overseas.store');
@@ -98,12 +100,17 @@ Route::middleware(['auth', 'role:super_admin,admin'])->prefix('admin')->name('ad
     Route::patch('/packages/{package}/toggle', [PackageController::class, 'toggle'])->name('packages.toggle');
     Route::delete('/packages/{package}', [PackageController::class, 'destroy'])->name('packages.destroy');
 
-    // Auto-generated Cards
+    // Auto-generated Cards & Card Type Prices
     Route::get('/cards', [CardController::class, 'index'])->name('cards.index');
+    Route::post('/cards/prices', [CardController::class, 'saveCardPrices'])->name('cards.prices.save');
     Route::post('/cards/generate', [CardController::class, 'generate'])->name('cards.generate');
     Route::put('/cards/{card}', [CardController::class, 'update'])->name('cards.update');
     Route::patch('/cards/{card}/toggle', [CardController::class, 'toggle'])->name('cards.toggle');
     Route::delete('/cards/{card}', [CardController::class, 'destroy'])->name('cards.destroy');
+
+    // Customer / User List & Block/Unblock
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/toggle-block', [AdminUserController::class, 'toggleBlock'])->name('users.toggle-block');
 
     // Agent Points
     Route::get('/agents', [AgentPointController::class, 'index'])->name('agents.index');

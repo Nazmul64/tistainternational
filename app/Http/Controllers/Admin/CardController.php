@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Card;
 use App\Models\Package;
+use App\Models\SystemSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -25,7 +26,39 @@ class CardController extends Controller
 
         $cards = $query->paginate(25)->withQueryString();
 
-        return view('admin.cards.index', compact('cards', 'packages'));
+        $cardPrices = [
+            'golden' => (float) (SystemSetting::where('setting_key', 'card_price_golden')->value('setting_value') ?? 5000),
+            'premium' => (float) (SystemSetting::where('setting_key', 'card_price_premium')->value('setting_value') ?? 2000),
+            'property' => (float) (SystemSetting::where('setting_key', 'card_price_property')->value('setting_value') ?? 10000),
+            'share' => (float) (SystemSetting::where('setting_key', 'card_price_share')->value('setting_value') ?? 5000),
+            'sme' => (float) (SystemSetting::where('setting_key', 'card_price_sme')->value('setting_value') ?? 3000),
+        ];
+
+        return view('admin.cards.index', compact('cards', 'packages', 'cardPrices'));
+    }
+
+    public function saveCardPrices(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'card_price_golden' => ['required', 'numeric', 'min:0'],
+            'card_price_premium' => ['required', 'numeric', 'min:0'],
+            'card_price_property' => ['required', 'numeric', 'min:0'],
+            'card_price_share' => ['required', 'numeric', 'min:0'],
+            'card_price_sme' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        foreach ($data as $key => $val) {
+            SystemSetting::updateOrCreate(
+                ['setting_key' => $key],
+                [
+                    'setting_value' => (string) $val,
+                    'setting_group' => 'card_prices',
+                    'updated_by' => $request->user()->id,
+                ]
+            );
+        }
+
+        return back()->with('success', 'সব কার্ড টাইপের প্রাইস সফলভাবে সেভ করা হয়েছে!');
     }
 
     public function generate(Request $request): RedirectResponse
@@ -50,12 +83,16 @@ class CardController extends Controller
         $prefix = $package?->prefix_code ?? ($prefixMap[$data['card_type']] ?? '2026205');
         $validUntil = $data['valid_until'] ?: ($package?->validity_text ?? '12/30');
 
+        $typePrice = (float) (SystemSetting::where('setting_key', 'card_price_' . ($package?->card_type ?? $data['card_type']))->value('setting_value')
+            ?? ($package?->price ?? 0));
+
         $generated = [];
         for ($i = 0; $i < $data['quantity']; $i++) {
             $number = Card::generateUniqueNumber($prefix);
             $generated[] = Card::create([
                 'package_id' => $package?->id,
                 'card_type' => $package?->card_type ?? $data['card_type'],
+                'price' => $typePrice,
                 'card_number' => $number,
                 'valid_until' => $validUntil,
                 'status' => 'available',
@@ -74,6 +111,7 @@ class CardController extends Controller
             'card_number' => ['required', 'string', 'max:64', 'unique:cards,card_number,' . $card->id],
             'package_id' => ['nullable', 'exists:packages,id'],
             'card_type' => ['required', 'string', 'max:50'],
+            'price' => ['nullable', 'numeric', 'min:0'],
             'valid_until' => ['required', 'string', 'max:32'],
             'status' => ['required', 'in:available,used,inactive'],
         ]);
@@ -82,6 +120,7 @@ class CardController extends Controller
             'card_number' => trim($data['card_number']),
             'package_id' => $data['package_id'] ?: null,
             'card_type' => $data['card_type'],
+            'price' => $data['price'] ?? $card->price,
             'valid_until' => $data['valid_until'],
             'status' => $card->user_id ? 'used' : $data['status'],
         ]);

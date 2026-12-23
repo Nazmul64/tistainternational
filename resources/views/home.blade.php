@@ -205,12 +205,9 @@
                     <div id="agent-slider-track" class="flex gap-5 transition-transform duration-700 ease-in-out">
                         @foreach($agentPoints as $point)
                             <div class="agent-slide-card flex-shrink-0 w-full sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)] bg-white p-5 rounded-2xl border-2 border-amber-200/80 shadow-sm hover:shadow-md transition">
-                                <div class="flex items-center gap-3 mb-2.5">
-                                    <div class="w-10 h-10 rounded-xl bg-[#064e2b] text-amber-300 font-bold flex items-center justify-center shadow">AP</div>
-                                    <div>
-                                        <h3 class="font-bold text-[#064e2b] text-sm sm:text-base">{{ $point->name }}</h3>
-                                        <p class="text-xs text-emerald-700 font-semibold">সক্রিয় এজেন্ট পয়েন্ট</p>
-                                    </div>
+                                <div class="mb-2.5">
+                                    <h3 class="font-bold text-[#064e2b] text-base">{{ $point->name }}</h3>
+                                    <p class="text-xs text-emerald-700 font-semibold">সক্রিয় এজেন্ট পয়েন্ট</p>
                                 </div>
                                 <p class="text-xs sm:text-sm text-slate-600">লোকেশন: {{ $point->location }}</p>
                                 @if($point->phone)
@@ -349,30 +346,56 @@
     window.addEventListener('resize', updateFoodSlider);
     startFoodSlider();
 
-    // 5. Agent Points Carousel
-    let currentAgentIdx = 0;
+    // 5. Agent Points Seamless Infinite Loop Carousel (No Empty Gap Ever)
     const agentTrack = document.getElementById('agent-slider-track');
-    const agentCards = document.querySelectorAll('.agent-slide-card');
+    let agentOriginals = Array.from(document.querySelectorAll('.agent-slide-card'));
     let agentTimer = null;
-    function updateAgentSlider() {
-        if (!agentTrack || agentCards.length === 0) return;
-        const cardWidth = agentCards[0].offsetWidth + 20;
-        agentTrack.style.transform = `translateX(-${currentAgentIdx * cardWidth}px)`;
+    let isAgentSliding = false;
+
+    if (agentTrack && agentOriginals.length > 0) {
+        // Ensure at least 6 cards in DOM so 3-column desktop view is always 100% full during infinite sliding
+        while (agentTrack.children.length < Math.max(6, agentOriginals.length * 2)) {
+            agentOriginals.forEach(card => {
+                agentTrack.appendChild(card.cloneNode(true));
+            });
+        }
     }
+
     function nextAgentSlide() {
-        if (agentCards.length <= 1) return;
-        currentAgentIdx = (currentAgentIdx + 1) % agentCards.length;
-        updateAgentSlider();
+        if (!agentTrack || agentTrack.children.length <= 1 || isAgentSliding) return;
+        isAgentSliding = true;
+        const firstCard = agentTrack.children[0];
+        const step = firstCard.offsetWidth + 20;
+        agentTrack.style.transition = 'transform 600ms ease-in-out';
+        agentTrack.style.transform = `translateX(-${step}px)`;
+        setTimeout(() => {
+            agentTrack.style.transition = 'none';
+            agentTrack.appendChild(firstCard);
+            agentTrack.style.transform = 'translateX(0)';
+            isAgentSliding = false;
+        }, 620);
     }
+
     function prevAgentSlide() {
-        if (agentCards.length <= 1) return;
-        currentAgentIdx = (currentAgentIdx - 1 + agentCards.length) % agentCards.length;
-        updateAgentSlider();
+        if (!agentTrack || agentTrack.children.length <= 1 || isAgentSliding) return;
+        isAgentSliding = true;
+        const lastCard = agentTrack.children[agentTrack.children.length - 1];
+        const step = lastCard.offsetWidth + 20;
+        agentTrack.style.transition = 'none';
+        agentTrack.insertBefore(lastCard, agentTrack.firstChild);
+        agentTrack.style.transform = `translateX(-${step}px)`;
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                agentTrack.style.transition = 'transform 600ms ease-in-out';
+                agentTrack.style.transform = 'translateX(0)';
+                setTimeout(() => { isAgentSliding = false; }, 620);
+            });
+        });
     }
-    function startAgentSlider() { if (agentCards.length > 1) agentTimer = setInterval(nextAgentSlide, 3000); }
+
+    function startAgentSlider() { if (agentTrack && agentTrack.children.length > 1) agentTimer = setInterval(nextAgentSlide, 3000); }
     function pauseAgentSlider() { if (agentTimer) clearInterval(agentTimer); }
     function resumeAgentSlider() { pauseAgentSlider(); startAgentSlider(); }
-    window.addEventListener('resize', updateAgentSlider);
     startAgentSlider();
 
     // 6. Offer Lightbox

@@ -31,7 +31,7 @@
 <!-- 2. Our Packages — Tight, Compact, Borderless Image-Only Auto Slider (NO English badge, NO extra gaps) -->
 <section id="packages" class="py-6 sm:py-8 bg-gradient-to-b from-[#064e2b] via-[#07582f] to-[#053b1f]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 class="text-2xl sm:text-3xl font-extrabold gold-gradient-text text-center mb-4">আমাদের প্যাকেজসমূহ</h2>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white text-center mb-4">আমাদের প্যাকেজসমূহ</h2>
 
         @if($packages->count() > 0)
             <div class="relative max-w-3xl mx-auto" onmouseenter="pausePkgSlider()" onmouseleave="resumePkgSlider()">
@@ -94,7 +94,7 @@
 
     <div class="mt-5 text-center">
         <a href="{{ route('apply.page', 'overseas') }}"
-           class="inline-block px-6 py-2.5 rounded-xl bg-[#064e2b] hover:bg-[#0a5c2e] text-amber-300 font-bold text-sm shadow transition">
+           class="inline-block px-6 py-2.5 rounded-xl bg-[#064e2b] hover:bg-[#0a5c2e] text-white font-bold text-sm shadow transition">
             সুবিধার জন্য আবেদন করুন
         </a>
     </div>
@@ -149,8 +149,8 @@
                 </div>
 
                 @if($foods->count() > 1)
-                    <button type="button" onclick="prevFoodSlide()" class="absolute -left-2 sm:-left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&lsaquo;</button>
-                    <button type="button" onclick="nextFoodSlide()" class="absolute -right-2 sm:-right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&rsaquo;</button>
+                    <button type="button" onclick="prevFoodSlide()" class="absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&lsaquo;</button>
+                    <button type="button" onclick="nextFoodSlide()" class="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&rsaquo;</button>
                 @endif
             </div>
         @endif
@@ -222,8 +222,8 @@
                 </div>
 
                 @if($agentPoints->count() > 1)
-                    <button type="button" onclick="prevAgentSlide()" class="absolute -left-2 sm:-left-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&lsaquo;</button>
-                    <button type="button" onclick="nextAgentSlide()" class="absolute -right-2 sm:-right-4 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&rsaquo;</button>
+                    <button type="button" onclick="prevAgentSlide()" class="absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&lsaquo;</button>
+                    <button type="button" onclick="nextAgentSlide()" class="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&rsaquo;</button>
                 @endif
             </div>
         @endif

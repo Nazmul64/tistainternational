@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
     <style>
-        body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+        html, body { font-family: 'Hind Siliguri', 'Inter', sans-serif; overflow-x: hidden; max-width: 100%; }
         .gold-gradient-text {
             background: linear-gradient(135deg, #fde047 0%, #eab308 45%, #fef08a 100%);
             -webkit-background-clip: text;
@@ -34,7 +34,7 @@
     <div class="bg-[#053b1f] text-amber-200 text-xs py-1.5 border-b border-amber-500/30">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div class="flex-1 min-w-0 overflow-hidden">
-                <marquee behavior="scroll" direction="left" scrollamount="5" onmouseover="this.stop();" onmouseout="this.start();" class="font-semibold text-amber-300 block">
+                <marquee behavior="scroll" direction="left" scrollamount="5" onmouseover="this.stop();" onmouseout="this.start();" class="font-semibold text-white block">
                     {{ $siteSettings['topbar_slogan'] ?? 'সুস্থ জীবন, সমৃদ্ধ বাংলাদেশ | মানুষের পাশে, সমাজের জন্য • Together for a Better Tomorrow' }}
                 </marquee>
             </div>
@@ -123,8 +123,8 @@
                     @endguest
                 </nav>
 
-                <!-- Mobile Drawer Toggle Button -->
-                <button type="button" onclick="openMobileDrawer()" class="lg:hidden p-2 rounded-lg border border-amber-400/60 text-amber-200 hover:bg-amber-400/15 transition flex-shrink-0" aria-label="Open menu">
+                <!-- Mobile Drawer Toggle Button (White) -->
+                <button type="button" onclick="openMobileDrawer()" class="lg:hidden p-2 rounded-lg border border-white/70 text-white hover:bg-white/15 transition flex-shrink-0" aria-label="Open menu">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
             </div>
@@ -210,24 +210,25 @@
         </div>
     </aside>
 
-    <main class="flex-1">
+    <main class="flex-1 w-full overflow-x-hidden">
         @yield('content')
     </main>
 
-    <!-- Dynamic Footer with Social Media -->
-    <footer class="bg-gradient-to-b from-[#064e2b] to-[#042d18] text-emerald-100 mt-10 border-t-4 border-amber-400">
+    <!-- Dynamic Footer (All Texts Crisp White) -->
+    <footer class="bg-gradient-to-b from-[#064e2b] to-[#042d18] text-white mt-10 border-t-4 border-amber-400 overflow-x-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid md:grid-cols-4 gap-8 text-sm">
-            <div class="md:col-span-2">
-                <div class="flex items-center gap-3 mb-2">
+            <div class="md:col-span-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-3 mb-2">
                     @if(!empty($siteSettings['site_logo']))
-                        <img src="{{ asset($siteSettings['site_logo']) }}" alt="{{ $siteSettings['site_name'] }}" class="h-10 w-auto object-contain">
+                        <img src="{{ asset($siteSettings['site_logo']) }}" alt="{{ $siteSettings['site_name'] }}" class="h-11 w-auto max-w-[180px] object-contain">
+                    @else
+                        <h3 class="text-white font-extrabold text-xl break-words">{{ $siteSettings['site_name'] ?? 'TISTA INTERNATIONAL' }}</h3>
                     @endif
-                    <h3 class="gold-gradient-text font-extrabold text-xl">{{ $siteSettings['site_name'] ?? 'TISTA INTERNATIONAL' }}</h3>
                 </div>
-                <p class="text-amber-300 font-semibold text-xs mb-2">{{ $siteSettings['site_tagline'] ?? '' }}</p>
-                <p class="text-emerald-200/90 leading-relaxed max-w-md text-xs sm:text-sm">{{ $siteSettings['footer_about'] ?? '' }}</p>
+                <p class="text-white font-semibold text-xs mb-2">{{ $siteSettings['site_tagline'] ?? '' }}</p>
+                <p class="text-white/95 leading-relaxed max-w-md text-xs sm:text-sm">{{ $siteSettings['footer_about'] ?? '' }}</p>
                 @if(!empty($siteSettings['footer_tagline']))
-                    <p class="mt-2 text-amber-200 font-medium text-xs">{{ $siteSettings['footer_tagline'] }}</p>
+                    <p class="mt-2 text-white font-medium text-xs">{{ $siteSettings['footer_tagline'] }}</p>
                 @endif
 
                 <div class="flex flex-wrap items-center gap-2 mt-4">
@@ -238,7 +239,7 @@
                         <a href="{{ $siteSettings['social_tiktok'] }}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-black hover:opacity-90 text-white text-xs font-bold border border-white/20 transition shadow">TikTok</a>
                     @endif
                     @if(!empty($siteSettings['social_whatsapp']))
-                        <a href="{{ $siteSettings['social_whatsapp'] }}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-[#25D366] hover:opacity-90 text-emerald-950 text-xs font-bold transition shadow">WhatsApp</a>
+                        <a href="{{ $siteSettings['social_whatsapp'] }}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-[#25D366] hover:opacity-90 text-white text-xs font-bold transition shadow">WhatsApp</a>
                     @endif
                     @if(!empty($siteSettings['social_linkedin']))
                         <a href="{{ $siteSettings['social_linkedin'] }}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-[#0A66C2] hover:opacity-90 text-white text-xs font-bold transition shadow">LinkedIn</a>
@@ -249,19 +250,19 @@
                 </div>
             </div>
             <div>
-                <h4 class="text-amber-300 font-bold mb-2.5">দ্রুত লিংক</h4>
-                <ul class="space-y-1.5 text-xs sm:text-sm">
-                    <li><a href="{{ route('home') }}#packages" class="hover:text-amber-300 transition">আমাদের প্যাকেজসমূহ</a></li>
-                    <li><a href="{{ route('home') }}#offers" class="hover:text-amber-300 transition">স্পেশাল অফার</a></li>
-                    <li><a href="{{ route('about') }}" class="hover:text-amber-300 transition">আমাদের সম্পর্কে ও মূলনীতি</a></li>
-                    <li><a href="{{ route('register.customer') }}" class="hover:text-amber-300 transition">কাস্টমার রেজিস্ট্রেশন</a></li>
-                    <li><a href="{{ route('register.supplier') }}" class="hover:text-amber-300 transition">সাপ্লাইয়ার রেজিস্ট্রেশন</a></li>
-                    <li><a href="{{ route('login') }}" class="hover:text-amber-300 transition">লগইন পোর্টাল</a></li>
+                <h4 class="text-white font-bold mb-2.5">দ্রুত লিংক</h4>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-white">
+                    <li><a href="{{ route('home') }}#packages" class="text-white hover:underline transition">আমাদের প্যাকেজসমূহ</a></li>
+                    <li><a href="{{ route('home') }}#offers" class="text-white hover:underline transition">স্পেশাল অফার</a></li>
+                    <li><a href="{{ route('about') }}" class="text-white hover:underline transition">আমাদের সম্পর্কে ও মূলনীতি</a></li>
+                    <li><a href="{{ route('register.customer') }}" class="text-white hover:underline transition">কাস্টমার রেজিস্ট্রেশন</a></li>
+                    <li><a href="{{ route('register.supplier') }}" class="text-white hover:underline transition">সাপ্লাইয়ার রেজিস্ট্রেশন</a></li>
+                    <li><a href="{{ route('login') }}" class="text-white hover:underline transition">লগইন পোর্টাল</a></li>
                 </ul>
             </div>
-            <div>
-                <h4 class="text-amber-300 font-bold mb-2.5">যোগাযোগ</h4>
-                <ul class="space-y-1.5 text-emerald-200/90 text-xs sm:text-sm">
+            <div class="min-w-0">
+                <h4 class="text-white font-bold mb-2.5">যোগাযোগ</h4>
+                <ul class="space-y-1.5 text-white text-xs sm:text-sm break-words">
                     @if(!empty($siteSettings['topbar_website']))
                         <li>ওয়েবসাইট: {{ $siteSettings['topbar_website'] }}</li>
                     @endif
@@ -277,7 +278,7 @@
                 </ul>
             </div>
         </div>
-        <div class="border-t border-emerald-800/80 py-3.5 text-center text-xs text-emerald-300">
+        <div class="border-t border-emerald-800/80 py-3.5 text-center text-xs text-white">
             {{ $siteSettings['footer_copyright'] ?? ('© ' . date('Y') . ' TISTA INTERNATIONAL. সর্বস্বত্ব সংরক্ষিত।') }}
         </div>
     </footer>

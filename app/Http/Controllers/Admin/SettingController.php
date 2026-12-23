@@ -31,6 +31,8 @@ class SettingController extends Controller
             'footer_about' => ['nullable', 'string', 'max:1000'],
             'footer_tagline' => ['nullable', 'string', 'max:255'],
             'footer_copyright' => ['nullable', 'string', 'max:255'],
+            'developed_by_name' => ['nullable', 'string', 'max:150'],
+            'developed_by_url' => ['nullable', 'string', 'max:255'],
             'social_facebook' => ['nullable', 'string', 'max:255'],
             'social_tiktok' => ['nullable', 'string', 'max:255'],
             'social_whatsapp' => ['nullable', 'string', 'max:255'],

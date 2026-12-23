@@ -16,8 +16,8 @@
             </div>
 
             @if($sliders->count() > 1)
-                <button type="button" onclick="prevHeroSlide()" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg flex items-center justify-center transition">&lsaquo;</button>
-                <button type="button" onclick="nextHeroSlide()" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg flex items-center justify-center transition">&rsaquo;</button>
+                <button type="button" onclick="prevHeroSlide()" class="hidden md:flex absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg items-center justify-center transition">&lsaquo;</button>
+                <button type="button" onclick="nextHeroSlide()" class="hidden md:flex absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg items-center justify-center transition">&rsaquo;</button>
                 <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-2">
                     @foreach($sliders as $index => $slide)
                         <button type="button" onclick="goToHeroSlide({{ $index }})" class="hero-dot h-2 rounded-full transition-all {{ $index === 0 ? 'bg-amber-400 w-7' : 'bg-white/60 w-2' }}"></button>
@@ -47,8 +47,8 @@
                 </div>
 
                 @if($packages->count() > 1)
-                    <button type="button" onclick="prevPkgSlide()" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg flex items-center justify-center transition">&lsaquo;</button>
-                    <button type="button" onclick="nextPkgSlide()" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg flex items-center justify-center transition">&rsaquo;</button>
+                    <button type="button" onclick="prevPkgSlide()" class="hidden md:flex absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg items-center justify-center transition">&lsaquo;</button>
+                    <button type="button" onclick="nextPkgSlide()" class="hidden md:flex absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg items-center justify-center transition">&rsaquo;</button>
 
                     <div class="flex justify-center gap-2 mt-3">
                         @foreach($packages as $index => $package)
@@ -86,8 +86,8 @@
             </div>
 
             @if($specialOffers->count() > 1)
-                <button type="button" onclick="prevOfferSlide()" class="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&lsaquo;</button>
-                <button type="button" onclick="nextOfferSlide()" class="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 flex items-center justify-center transition">&rsaquo;</button>
+                <button type="button" onclick="prevOfferSlide()" class="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 items-center justify-center transition">&lsaquo;</button>
+                <button type="button" onclick="nextOfferSlide()" class="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#064e2b] font-extrabold text-lg shadow-lg border border-slate-200 items-center justify-center transition">&rsaquo;</button>
             @endif
         </div>
     @endif

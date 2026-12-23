@@ -32,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
                     'footer_about' => 'সুস্থ জীবন, সমৃদ্ধ বাংলাদেশ — মানুষের পাশে, সমাজের জন্য। খাদ্য নিরাপত্তা, সামাজিক কল্যাণ, শিক্ষা, চিকিৎসা এবং বৈদেশিক কর্মসংস্থানের মাধ্যমে একটি সমৃদ্ধ আগামী গড়তে আমরা প্রতিশ্রুতিবদ্ধ।',
                     'footer_tagline' => 'Together for a Better Tomorrow.',
                     'footer_copyright' => '© ' . date('Y') . ' TISTA INTERNATIONAL. সর্বস্বত্ব সংরক্ষিত।',
+                    'developed_by_name' => 'Nazmul Hossain',
+                    'developed_by_url' => 'https://facebook.com',
                     'social_facebook' => 'https://facebook.com',
                     'social_tiktok' => 'https://tiktok.com',
                     'social_whatsapp' => 'https://wa.me/8801700000000',

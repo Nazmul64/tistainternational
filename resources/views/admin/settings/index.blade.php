@@ -81,6 +81,17 @@
                 <input type="text" name="footer_copyright" value="{{ old('footer_copyright', $siteSettings['footer_copyright'] ?? '') }}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
             </div>
         </div>
+
+        <div class="grid md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Developed By (ডেভেলপারের নাম)</label>
+                <input type="text" name="developed_by_name" value="{{ old('developed_by_name', $siteSettings['developed_by_name'] ?? 'Nazmul Hossain') }}" placeholder="যেমন: Nazmul Hossain" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Developed By Link (Facebook / YouTube / WhatsApp URL)</label>
+                <input type="text" name="developed_by_url" value="{{ old('developed_by_url', $siteSettings['developed_by_url'] ?? '') }}" placeholder="https://facebook.com/yourpage" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+            </div>
+        </div>
     </div>
 
     <!-- Social Media Links -->

@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
     <style>
-        html, body { font-family: 'Hind Siliguri', 'Inter', sans-serif; overflow-x: hidden; max-width: 100%; }
+        html, body { font-family: 'Hind Siliguri', 'Inter', sans-serif; overflow-x: clip; max-width: 100%; }
         .gold-gradient-text {
             background: linear-gradient(135deg, #fde047 0%, #eab308 45%, #fef08a 100%);
             -webkit-background-clip: text;
@@ -29,28 +29,30 @@
         }
     </style>
 </head>
-<body class="bg-[#fffdf7] text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-[#fffdf7] text-slate-800 min-h-screen flex flex-col">
+    <!-- Sticky Top Wrapper (Topbar + Main Navbar) -->
+    <div class="sticky top-0 z-40 w-full">
     <!-- Dynamic Top Brand Ribbon with Marquee (Email hidden on mobile, shown in Drawer) -->
-    <div class="bg-[#053b1f] text-amber-200 text-xs py-1.5 border-b border-amber-500/30">
+    <div class="bg-[#053b1f] text-white text-xs py-1.5 border-b border-amber-500/30">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div class="flex-1 min-w-0 overflow-hidden">
                 <marquee behavior="scroll" direction="left" scrollamount="5" onmouseover="this.stop();" onmouseout="this.start();" class="font-semibold text-white block">
                     {{ $siteSettings['topbar_slogan'] ?? 'সুস্থ জীবন, সমৃদ্ধ বাংলাদেশ | মানুষের পাশে, সমাজের জন্য • Together for a Better Tomorrow' }}
                 </marquee>
             </div>
-            <div class="hidden lg:flex items-center gap-4 text-emerald-200 flex-shrink-0">
+            <div class="hidden lg:flex items-center gap-4 text-white flex-shrink-0">
                 @if(!empty($siteSettings['topbar_email']))
-                    <span>{{ $siteSettings['topbar_email'] }}</span>
+                    <span class="text-white">{{ $siteSettings['topbar_email'] }}</span>
                 @endif
                 @if(!empty($siteSettings['topbar_website']))
-                    <span class="text-amber-300 font-semibold">{{ $siteSettings['topbar_website'] }}</span>
+                    <span class="text-white font-semibold">{{ $siteSettings['topbar_website'] }}</span>
                 @endif
             </div>
         </div>
     </div>
 
     <!-- Main Navbar -->
-    <header class="bg-gradient-to-r from-[#064e2b] via-[#0a5c2e] to-[#064e2b] text-white shadow-xl sticky top-0 z-40 border-b-2 border-amber-400/70">
+    <header class="bg-gradient-to-r from-[#064e2b] via-[#0a5c2e] to-[#064e2b] text-white shadow-xl border-b-2 border-amber-400/70">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between py-2.5 gap-2">
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 min-w-0 flex-shrink-0">
@@ -130,6 +132,7 @@
             </div>
         </div>
     </header>
+    </div>
 
     <!-- Animated Slide-In Mobile Navigation Drawer -->
     <div id="mobile-drawer-backdrop" onclick="closeMobileDrawer()" class="fixed inset-0 z-50 bg-black/60 opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden"></div>
@@ -278,8 +281,18 @@
                 </ul>
             </div>
         </div>
-        <div class="border-t border-emerald-800/80 py-3.5 text-center text-xs text-white">
-            {{ $siteSettings['footer_copyright'] ?? ('© ' . date('Y') . ' TISTA INTERNATIONAL. সর্বস্বত্ব সংরক্ষিত।') }}
+        <div class="border-t border-emerald-800/80 py-3.5 px-4 text-center text-xs text-white flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span>{{ $siteSettings['footer_copyright'] ?? ('© ' . date('Y') . ' TISTA INTERNATIONAL. সর্বস্বত্ব সংরক্ষিত।') }}</span>
+            @if(!empty($siteSettings['developed_by_name']))
+                <span class="opacity-60">|</span>
+                <span>Developed by
+                    @if(!empty($siteSettings['developed_by_url']))
+                        <a href="{{ $siteSettings['developed_by_url'] }}" target="_blank" rel="noopener" class="font-bold text-white underline hover:text-amber-300 transition">{{ $siteSettings['developed_by_name'] }}</a>
+                    @else
+                        <span class="font-bold text-white">{{ $siteSettings['developed_by_name'] }}</span>
+                    @endif
+                </span>
+            @endif
         </div>
     </footer>
 

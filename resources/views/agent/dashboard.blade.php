@@ -179,7 +179,15 @@
                                 <div class="text-xs text-slate-500">{{ $order->customer?->phone }} | কার্ড: {{ $order->customer?->card?->card_number ?? 'N/A' }}</div>
                             </td>
                             <td class="px-4 py-3 font-medium">{{ $order->food?->name }}</td>
-                            <td class="px-4 py-3">{{ $order->quantity }}টি (৳{{ number_format($order->total_price, 0) }})</td>
+                            <td class="px-4 py-3">
+                                <div class="font-bold">{{ $order->quantity }}টি (৳{{ number_format($order->total_price, 0) }})</div>
+                                @if($order->advance_amount > 0)
+                                    <div class="text-[11px] text-amber-800 font-semibold">অ্যাডভান্স: ৳{{ number_format($order->advance_amount, 0) }} | বাকি: ৳{{ number_format($order->remaining_amount, 0) }}</div>
+                                @endif
+                                @if($pay = $order->payments->first())
+                                    <div class="text-[11px] text-slate-500">{{ $pay->payment_method }} | TXN: {{ $pay->transaction_id }}</div>
+                                @endif
+                            </td>
                             <td class="px-4 py-3">
                                 <span class="px-2.5 py-1 rounded-full text-xs font-semibold
                                     @if($order->status === 'completed') bg-emerald-100 text-emerald-800

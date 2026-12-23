@@ -20,9 +20,14 @@
         @endif
     </div>
 
-    <!-- Order Food Section -->
+    <!-- Order Food Section (With Advance Payment Popup Modal) -->
     <div>
-        <h2 class="text-2xl font-bold text-[#064e2b] mb-4">খাদ্যপণ্য অর্ডার করুন (এজেন্ট পয়েন্ট সিলেক্ট করে)</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-2xl font-bold text-[#064e2b]">খাদ্যপণ্য অর্ডার করুন (এজেন্ট পয়েন্ট সিলেক্ট করে)</h2>
+            <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
+                অর্ডার অ্যাডভান্স পেমেন্ট: {{ $advancePercentage }}%
+            </span>
+        </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($foods as $food)
                 <div class="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden flex flex-col">
@@ -42,37 +47,19 @@
                             @if($food->description)
                                 <p class="text-sm text-slate-600 mt-1">{{ $food->description }}</p>
                             @endif
+                            <p class="text-xs text-amber-800 font-semibold mt-2">
+                                অ্যাডভান্স ({{ $advancePercentage }}%): ৳{{ number_format($food->price * ($advancePercentage / 100), 0) }}
+                            </p>
                         </div>
 
-                        <form method="POST" action="{{ route('customer.orders.store') }}" class="mt-4 pt-4 border-t border-slate-100 space-y-3">
-                            @csrf
-                            <input type="hidden" name="food_id" value="{{ $food->id }}">
-
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">এজেন্ট পয়েন্ট সিলেক্ট করুন *</label>
-                                <select name="agent_point_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                                    <option value="">-- এজেন্ট পয়েন্ট বাছাই করুন --</option>
-                                    @foreach($agentPoints as $point)
-                                        <option value="{{ $point->id }}">{{ $point->name }} ({{ $point->location }})</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">পরিমাণ *</label>
-                                    <input type="number" name="quantity" value="1" min="1" max="50" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">নোট (ঐচ্ছিক)</label>
-                                    <input type="text" name="customer_note" placeholder="নোট" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                                </div>
-                            </div>
-
-                            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#064e2b] hover:bg-[#0a5c2e] text-amber-300 text-sm font-bold transition">
-                                অর্ডার কনফার্ম করুন
-                            </button>
-                        </form>
+                        @php
+                            $foodOrderPayload = ['id' => $food->id, 'name' => $food->name, 'price' => (float) $food->price];
+                        @endphp
+                        <button type="button"
+                            onclick='openOrderModal(@json($foodOrderPayload))'
+                            class="w-full mt-4 py-2.5 rounded-xl bg-[#064e2b] hover:bg-[#0a5c2e] text-amber-300 text-sm font-bold shadow transition">
+                            অর্ডার করুন
+                        </button>
                     </div>
                 </div>
             @empty
@@ -82,6 +69,154 @@
             @endforelse
         </div>
     </div>
+
+    <!-- Order & Advance Payment Popup Modal -->
+    <div id="order-payment-modal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto border-2 border-amber-400">
+            <div class="flex items-center justify-between border-b pb-3 mb-4">
+                <div>
+                    <h3 id="om-food-name" class="font-extrabold text-lg text-[#064e2b]">খাবার অর্ডার</h3>
+                    <p class="text-xs text-slate-500">একক মূল্য: <span id="om-unit-price" class="font-bold text-[#064e2b]">৳0</span></p>
+                </div>
+                <button type="button" onclick="closeOrderModal()" class="text-slate-400 hover:text-slate-700 text-2xl">&times;</button>
+            </div>
+
+            <form method="POST" action="{{ route('customer.orders.store') }}" enctype="multipart/form-data" class="space-y-3.5">
+                @csrf
+                <input type="hidden" id="om-food-id" name="food_id">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">পরিমাণ *</label>
+                        <input type="number" id="om-qty" name="quantity" value="1" min="1" max="50" required oninput="recalcAdvance()"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">এজেন্ট পয়েন্ট সিলেক্ট করুন *</label>
+                        <select name="agent_point_id" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                            <option value="">-- এজেন্ট পয়েন্ট --</option>
+                            @foreach($agentPoints as $point)
+                                <option value="{{ $point->id }}">{{ $point->name }} ({{ $point->location }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dynamic Advance Payment Breakdown -->
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-3.5 space-y-1 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-slate-600">মোট মূল্য:</span>
+                        <span id="om-total" class="font-bold text-slate-900">৳0</span>
+                    </div>
+                    <div class="flex justify-between text-[#064e2b] font-extrabold">
+                        <span>অ্যাডভান্স পেমেন্ট করতে হবে ({{ $advancePercentage }}%):</span>
+                        <span id="om-advance">৳0</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-600 pt-1 border-t border-amber-200">
+                        <span>বাকি টাকা (এজেন্ট পয়েন্টে দেবেন):</span>
+                        <span id="om-remaining" class="font-bold">৳0</span>
+                    </div>
+                </div>
+
+                <!-- Payment Method Dropdown (from Admin Settings) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">পেমেন্ট মেথড সিলেক্ট করুন *</label>
+                    <select id="om-payment-method" name="payment_method_id" required onchange="showPaymentNumber()"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        <option value="">-- বিকাশ / নগদ / পেমেন্ট মেথড বাছাই করুন --</option>
+                        @foreach($paymentMethods as $pm)
+                            <option value="{{ $pm->id }}"
+                                data-number="{{ $pm->account_number }}"
+                                data-type="{{ $pm->account_type }}"
+                                data-instruction="{{ $pm->instruction }}">
+                                {{ $pm->name }} ({{ $pm->account_type }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Dynamic Payment Number Box -->
+                <div id="om-number-box" class="hidden bg-emerald-50 border border-emerald-400 rounded-xl p-3 text-sm">
+                    <div class="text-xs text-emerald-800 font-semibold">এই নাম্বারে অ্যাডভান্স টাকা পাঠান:</div>
+                    <div class="text-lg font-mono font-extrabold text-[#064e2b] mt-0.5">
+                        <span id="om-account-number"></span>
+                        <span id="om-account-type" class="text-xs font-sans bg-emerald-200 px-2 py-0.5 rounded-full ml-1"></span>
+                    </div>
+                    <div id="om-instruction" class="text-xs text-slate-600 mt-1"></div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">যে নাম্বার থেকে পাঠিয়েছেন *</label>
+                        <input type="text" name="sender_number" required placeholder="017XXXXXXXX" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ট্রানজ্যাকশন আইডি (TXN ID) *</label>
+                        <input type="text" name="transaction_id" required placeholder="যেমন: 9K7A2B1C" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">পেমেন্ট স্ক্রিনশট / ছবি (ঐচ্ছিক)</label>
+                    <input type="file" name="payment_proof" accept="image/*" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">নোট (ঐচ্ছিক)</label>
+                    <input type="text" name="customer_note" placeholder="কখন সংগ্রহ করবেন বা অন্য কোনো নোট" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeOrderModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-sm font-semibold">বাতিল</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#064e2b] hover:bg-[#0a5c2e] text-amber-300 text-sm font-extrabold shadow">
+                        অর্ডার কনফার্ম করুন
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const ADVANCE_PCT = {{ $advancePercentage }};
+        let selectedFoodPrice = 0;
+
+        function openOrderModal(food) {
+            selectedFoodPrice = Number(food.price || 0);
+            document.getElementById('om-food-id').value = food.id;
+            document.getElementById('om-food-name').textContent = food.name;
+            document.getElementById('om-unit-price').textContent = '৳' + selectedFoodPrice.toLocaleString();
+            document.getElementById('om-qty').value = 1;
+            recalcAdvance();
+            const m = document.getElementById('order-payment-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeOrderModal() {
+            const m = document.getElementById('order-payment-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function recalcAdvance() {
+            const qty = Math.max(1, parseInt(document.getElementById('om-qty').value || '1', 10));
+            const total = selectedFoodPrice * qty;
+            const adv = Math.round(total * (ADVANCE_PCT / 100));
+            const rem = Math.max(0, total - adv);
+            document.getElementById('om-total').textContent = '৳' + total.toLocaleString();
+            document.getElementById('om-advance').textContent = '৳' + adv.toLocaleString();
+            document.getElementById('om-remaining').textContent = '৳' + rem.toLocaleString();
+        }
+        function showPaymentNumber() {
+            const sel = document.getElementById('om-payment-method');
+            const opt = sel.options[sel.selectedIndex];
+            const box = document.getElementById('om-number-box');
+            if (opt && opt.dataset.number) {
+                document.getElementById('om-account-number').textContent = opt.dataset.number;
+                document.getElementById('om-account-type').textContent = opt.dataset.type || '';
+                document.getElementById('om-instruction').textContent = opt.dataset.instruction || '';
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+    </script>
 
     <!-- Gold & Membership Card Holder Benefits Application Forms -->
     <div id="apply-benefits" class="space-y-6">

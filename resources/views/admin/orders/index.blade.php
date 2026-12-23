@@ -27,7 +27,18 @@
                         </td>
                         <td class="px-4 py-3">
                             <div class="font-medium">{{ $order->food?->name }} &times; {{ $order->quantity }}</div>
-                            <div class="text-xs font-bold text-emerald-700">৳{{ number_format($order->total_price, 0) }}</div>
+                            <div class="text-xs font-bold text-emerald-700">মোট: ৳{{ number_format($order->total_price, 0) }}</div>
+                            @if($order->advance_amount > 0)
+                                <div class="text-[11px] text-amber-800 font-semibold">অ্যাডভান্স ({{ $order->advance_percentage }}%): ৳{{ number_format($order->advance_amount, 0) }} | বাকি: ৳{{ number_format($order->remaining_amount, 0) }}</div>
+                            @endif
+                            @if($pay = $order->payments->first())
+                                <div class="text-[11px] text-slate-600 mt-0.5">
+                                    {{ $pay->payment_method }} | সেন্ডার: {{ $pay->sender_number }} | TXN: <span class="font-mono font-bold">{{ $pay->transaction_id }}</span>
+                                    @if($pay->payment_proof)
+                                        <a href="{{ asset($pay->payment_proof) }}" target="_blank" class="text-blue-600 underline ml-1">স্ক্রিনশট</a>
+                                    @endif
+                                </div>
+                            @endif
                         </td>
                         <td class="px-4 py-3">
                             <div class="font-medium">{{ $order->agentPoint?->name }}</div>

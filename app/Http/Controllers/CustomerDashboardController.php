@@ -7,6 +7,9 @@ use App\Models\Food;
 use App\Models\Member;
 use App\Models\Order;
 use App\Models\OverseasCase;
+use App\Models\Payment;
+use App\Models\PaymentMethod;
+use App\Models\PaymentSetting;
 use App\Models\ServiceApplication;
 use App\Models\ServiceCategory;
 use App\Models\WelfareApplication;
@@ -27,10 +30,14 @@ class CustomerDashboardController extends Controller
             ->latest()
             ->get();
         $agentPoints = AgentPoint::where('is_active', true)->orderBy('name')->get();
-        $orders = Order::with(['food', 'agentPoint'])
+        $orders = Order::with(['food', 'agentPoint', 'payments'])
             ->where('customer_id', $user->id)
             ->latest()
             ->get();
+
+        $globalSetting = PaymentSetting::where('scope_type', 'global')->where('status', 'active')->latest('id')->first();
+        $advancePercentage = $globalSetting ? (float) $globalSetting->advance_percentage : 10.0;
+        $paymentMethods = PaymentMethod::where('is_active', true)->get();
 
         $welfareCategories = WelfareCategory::where('status', 'active')->get();
         $serviceCategories = ServiceCategory::where('status', 'active')->get();
@@ -45,6 +52,7 @@ class CustomerDashboardController extends Controller
 
         return view('customer.dashboard', compact(
             'user', 'foods', 'agentPoints', 'orders',
+            'advancePercentage', 'paymentMethods',
             'welfareCategories', 'serviceCategories',
             'welfareApplications', 'overseasApplications'
         ));
@@ -57,7 +65,15 @@ class CustomerDashboardController extends Controller
             'agent_point_id' => ['required', 'exists:agent_points,id'],
             'quantity' => ['required', 'integer', 'min:1', 'max:100'],
             'customer_note' => ['nullable', 'string', 'max:255'],
+            'payment_method_id' => ['nullable', 'exists:payment_methods,id'],
+            'sender_number' => ['nullable', 'string', 'max:30'],
+            'transaction_id' => ['nullable', 'string', 'max:120'],
+            'payment_proof' => ['nullable', 'image', 'max:4096'],
         ]);
+
+        if (! empty($data['transaction_id']) && Payment::where('transaction_id', trim($data['transaction_id']))->exists()) {
+            return back()->withInput()->withErrors(['transaction_id' => 'এই ট্রানজ্যাকশন আইডি ইতিমধ্যে ব্যবহৃত হয়েছে!']);
+        }
 
         $food = Food::where('id', $data['food_id'])
             ->where('approval_status', 'approved')
@@ -68,24 +84,68 @@ class CustomerDashboardController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
+        $globalSetting = PaymentSetting::where('scope_type', 'global')->where('status', 'active')->latest('id')->first();
+        $advancePct = $globalSetting ? (float) $globalSetting->advance_percentage : 10.0;
+
+        $totalPrice = round((float) $food->price * (int) $data['quantity'], 2);
+        $advanceAmount = round($totalPrice * ($advancePct / 100), 2);
+        $remainingAmount = round($totalPrice - $advanceAmount, 2);
+
         $orderNumber = 'ORD-' . now()->format('Ymd') . '-' . str_pad((string) (Order::max('id') + 1), 4, '0', STR_PAD_LEFT);
 
-        Order::create([
+        $hasPayment = ! empty($data['transaction_id']);
+
+        $order = Order::create([
             'order_number' => $orderNumber,
             'customer_id' => $request->user()->id,
             'food_id' => $food->id,
             'agent_point_id' => $agentPoint->id,
             'quantity' => $data['quantity'],
             'unit_price' => $food->price,
-            'total_price' => $food->price * $data['quantity'],
-            'subtotal' => $food->price * $data['quantity'],
-            'total_amount' => $food->price * $data['quantity'],
+            'total_price' => $totalPrice,
+            'subtotal' => $totalPrice,
+            'total_amount' => $totalPrice,
+            'advance_percentage' => $advancePct,
+            'advance_amount' => $advanceAmount,
+            'paid_advance' => $hasPayment ? $advanceAmount : 0,
+            'remaining_amount' => $remainingAmount,
             'status' => 'pending',
+            'payment_status' => $hasPayment ? 'submitted' : 'pending',
             'customer_note' => $data['customer_note'] ?? null,
         ]);
 
+        if ($hasPayment) {
+            $proofPath = null;
+            if ($request->hasFile('payment_proof')) {
+                $dir = public_path('uploads/payments');
+                if (! is_dir($dir)) {
+                    mkdir($dir, 0755, true);
+                }
+                $file = $request->file('payment_proof');
+                $filename = 'pay_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+                $file->move($dir, $filename);
+                $proofPath = 'uploads/payments/' . $filename;
+            }
+
+            $method = ! empty($data['payment_method_id']) ? PaymentMethod::find($data['payment_method_id']) : null;
+
+            Payment::create([
+                'payment_number' => 'PAY-' . now()->format('Ymd') . '-' . strtoupper(Str::random(6)),
+                'order_id' => $order->id,
+                'user_id' => $request->user()->id,
+                'payment_type' => 'advance',
+                'amount' => $advanceAmount,
+                'payment_method' => $method ? "{$method->name} ({$method->account_number})" : 'Mobile Banking',
+                'sender_number' => $data['sender_number'] ?? null,
+                'transaction_id' => trim($data['transaction_id']),
+                'payment_proof' => $proofPath,
+                'payment_status' => 'pending_verification',
+                'submitted_at' => now(),
+            ]);
+        }
+
         return redirect()->route('customer.dashboard')
-            ->with('success', "আপনার অর্ডার ({$orderNumber}) সফলভাবে জমা হয়েছে! অ্যাডমিন ও নির্বাচিত এজেন্ট পয়েন্টে ({$agentPoint->name}) পাঠিয়ে দেওয়া হয়েছে।");
+            ->with('success', "আপনার অর্ডার ({$orderNumber}) অ্যাডভান্স পেমেন্টসহ সফলভাবে জমা হয়েছে! নির্বাচিত এজেন্ট পয়েন্টে ({$agentPoint->name}) পাঠিয়ে দেওয়া হয়েছে।");
     }
 
     public function storeWelfareApplication(Request $request): RedirectResponse

@@ -17,7 +17,7 @@ class AgentDashboardController extends Controller
         $agentPoint = $user->agentPoint;
 
         $orders = $agentPoint
-            ? Order::with(['customer.card', 'food'])
+            ? Order::with(['customer.card', 'food', 'payments'])
                 ->where('agent_point_id', $agentPoint->id)
                 ->latest()
                 ->get()

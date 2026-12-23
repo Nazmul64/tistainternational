@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\FoodController as AdminFoodController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PackageController;
+use App\Http\Controllers\Admin\PaymentSettingController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\SpecialOfferController;
@@ -140,6 +141,14 @@ Route::middleware(['auth', 'role:super_admin,admin'])->prefix('admin')->name('ad
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
     Route::post('/accounts/supplier-payments', [AccountController::class, 'storeSupplierPayment'])->name('accounts.supplier-payments.store');
     Route::patch('/accounts/settlements/{settlement}/approve', [AccountController::class, 'approveSettlement'])->name('accounts.settlements.approve');
+
+    // Advance Payment % & Payment Methods (bKash, Nagad, Rocket, Bank)
+    Route::get('/payment-settings', [PaymentSettingController::class, 'index'])->name('payment-settings.index');
+    Route::post('/payment-settings/advance', [PaymentSettingController::class, 'updateAdvance'])->name('payment-settings.advance');
+    Route::post('/payment-settings/methods', [PaymentSettingController::class, 'storeMethod'])->name('payment-settings.methods.store');
+    Route::put('/payment-settings/methods/{method}', [PaymentSettingController::class, 'updateMethod'])->name('payment-settings.methods.update');
+    Route::patch('/payment-settings/methods/{method}/toggle', [PaymentSettingController::class, 'toggleMethod'])->name('payment-settings.methods.toggle');
+    Route::delete('/payment-settings/methods/{method}', [PaymentSettingController::class, 'destroyMethod'])->name('payment-settings.methods.destroy');
 
     // Welfare & Overseas/Scholarship Applications
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');

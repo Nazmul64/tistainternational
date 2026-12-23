@@ -51,6 +51,7 @@
             <a href="{{ route('admin.categories.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.categories.*') ? 'bg-amber-400 text-[#053b1f] font-bold shadow' : 'hover:bg-emerald-800/70' }}">মালের ক্যাটাগরি</a>
             <a href="{{ route('admin.foods.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.foods.*') ? 'bg-amber-400 text-[#053b1f] font-bold shadow' : 'hover:bg-emerald-800/70' }}">খাদ্যপণ্য অনুমোদন ও ডিসপ্যাচ</a>
             <a href="{{ route('admin.accounts.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.accounts.*') ? 'bg-amber-400 text-[#053b1f] font-bold shadow' : 'hover:bg-emerald-800/70' }}">সাপ্লাইয়ার ও এজেন্ট হিসাব</a>
+            <a href="{{ route('admin.payment-settings.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.payment-settings.*') ? 'bg-amber-400 text-[#053b1f] font-bold shadow' : 'hover:bg-emerald-800/70' }}">পেমেন্ট ও অ্যাডভান্স সেটিংস</a>
             <a href="{{ route('admin.orders.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.orders.*') ? 'bg-amber-400 text-[#053b1f] font-bold shadow' : 'hover:bg-emerald-800/70' }}">কাস্টমার অর্ডারসমূহ</a>
             <a href="{{ route('admin.applications.index') }}" class="block px-3 py-2.5 rounded-lg {{ request()->routeIs('admin.applications.*') ? 'bg-amber-400 text-[#053b1f] font-bold shadow' : 'hover:bg-emerald-800/70' }}">চিকিৎসা, শিক্ষা ও বিদেশ আবেদন</a>
         </nav>

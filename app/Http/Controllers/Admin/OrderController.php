@@ -12,7 +12,7 @@ class OrderController extends Controller
 {
     public function index(): View
     {
-        $orders = Order::with(['customer.card', 'food', 'agentPoint'])->latest()->get();
+        $orders = Order::with(['customer.card', 'food', 'agentPoint', 'payments'])->latest()->get();
 
         return view('admin.orders.index', compact('orders'));
     }
